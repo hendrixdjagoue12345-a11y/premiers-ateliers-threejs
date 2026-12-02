@@ -3,33 +3,61 @@ import { prepareScene } from './scene.js';
 
 const { scene, camera, renderer } = prepareScene();
 
-// Création d'une géométrie personnalisée
-const geometry = new THREE.BufferGeometry();
+// Activation des ombres
+renderer.shadowMap.enabled = true;
 
-// Coordonnées des trois sommets
-const vertices = new Float32Array([
-    -1, -1, 0,
-     1, -1, 0,
-     0,  1, 0
-]);
+// Configuration de la caméra
+camera.position.set(3, 3, 5);
+camera.lookAt(0, 0, 0);
 
-// Ajout des positions
-geometry.setAttribute(
-    'position',
-    new THREE.BufferAttribute(vertices, 3)
-);
+// Création de la sphère
+const sphereGeometry = new THREE.SphereGeometry(1, 32, 16);
 
-// Calcul des normales
-geometry.computeVertexNormals();
-
-// Création du matériau
-const material = new THREE.MeshNormalMaterial({
-    side: THREE.DoubleSide
+const sphereMaterial = new THREE.MeshStandardMaterial({
+    color: '#44c1e8'
 });
 
-// Création du triangle
-const triangle = new THREE.Mesh(geometry, material);
+const sphere = new THREE.Mesh(
+    sphereGeometry,
+    sphereMaterial
+);
 
-scene.add(triangle);
+sphere.position.y = 0;
+sphere.castShadow = true;
+
+scene.add(sphere);
+
+// Création du sol
+const floorGeometry = new THREE.PlaneGeometry(10, 10);
+
+const floorMaterial = new THREE.MeshStandardMaterial({
+    color: '#777777'
+});
+
+const floor = new THREE.Mesh(
+    floorGeometry,
+    floorMaterial
+);
+
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -1.2;
+floor.receiveShadow = true;
+
+scene.add(floor);
+
+// Lumière directionnelle
+const light = new THREE.DirectionalLight(0xffffff, 3);
+
+light.position.set(3, 5, 4);
+light.castShadow = true;
+light.shadow.mapSize.width = 1024;
+light.shadow.mapSize.height = 1024;
+
+scene.add(light);
+
+// Lumière ambiante
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+
+scene.add(ambientLight);
 
 renderer.render(scene, camera);
