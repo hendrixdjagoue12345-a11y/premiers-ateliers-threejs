@@ -3,23 +3,33 @@ import { prepareScene } from './scene.js';
 
 const { scene, camera, renderer } = prepareScene();
 
-const geometry = new THREE.BoxGeometry(1, 1, 1);
+// Création d'une sphère
+const geometry = new THREE.SphereGeometry(1, 32, 16);
 
-const material = new THREE.MeshNormalMaterial();
+const material = new THREE.MeshStandardMaterial({
+    color: '#44c1e8'
+});
 
-const nearCube = new THREE.Mesh(geometry, material);
-nearCube.position.set(-1.5, 0, 0);
+const sphere = new THREE.Mesh(geometry, material);
 
-const farCube = new THREE.Mesh(geometry, material);
-farCube.position.set(1.5, 0, -3);
+scene.add(sphere);
 
-scene.add(nearCube, farCube);
+// Lumière directionnelle
+const directionalLight = new THREE.DirectionalLight(
+    0xffffff,
+    3
+);
 
-// Configuration de la caméra
-camera.position.set(0, 1, 6);
-camera.lookAt(0, 0, 0);
+directionalLight.position.set(3, 4, 5);
 
-camera.fov = 40;
-camera.updateProjectionMatrix();
+scene.add(directionalLight);
+
+// Lumière ambiante
+const ambientLight = new THREE.AmbientLight(
+    0xffffff,
+    0.5
+);
+
+scene.add(ambientLight);
 
 renderer.render(scene, camera);
