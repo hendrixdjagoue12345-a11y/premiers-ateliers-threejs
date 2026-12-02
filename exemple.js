@@ -3,61 +3,41 @@ import { prepareScene } from './scene.js';
 
 const { scene, camera, renderer } = prepareScene();
 
-// Activation des ombres
-renderer.shadowMap.enabled = true;
+// Création d'un canvas pour dessiner la texture
+const canvas = document.createElement('canvas');
 
-// Configuration de la caméra
-camera.position.set(3, 3, 5);
-camera.lookAt(0, 0, 0);
+canvas.width = 128;
+canvas.height = 128;
 
-// Création de la sphère
-const sphereGeometry = new THREE.SphereGeometry(1, 32, 16);
+const context = canvas.getContext('2d');
 
-const sphereMaterial = new THREE.MeshStandardMaterial({
-    color: '#44c1e8'
+// Fond bleu
+context.fillStyle = '#44c1e8';
+context.fillRect(0, 0, 128, 128);
+
+// Carrés orange
+context.fillStyle = '#fdb228';
+
+context.fillRect(10, 10, 30, 30);
+context.fillRect(88, 10, 30, 30);
+context.fillRect(10, 88, 30, 30);
+context.fillRect(88, 88, 30, 30);
+
+// Création de la texture
+const texture = new THREE.CanvasTexture(canvas);
+
+texture.colorSpace = THREE.SRGBColorSpace;
+
+// Création du plan
+const geometry = new THREE.PlaneGeometry(3, 3);
+
+const material = new THREE.MeshBasicMaterial({
+    map: texture,
+    side: THREE.DoubleSide
 });
 
-const sphere = new THREE.Mesh(
-    sphereGeometry,
-    sphereMaterial
-);
+const plane = new THREE.Mesh(geometry, material);
 
-sphere.position.y = 0;
-sphere.castShadow = true;
-
-scene.add(sphere);
-
-// Création du sol
-const floorGeometry = new THREE.PlaneGeometry(10, 10);
-
-const floorMaterial = new THREE.MeshStandardMaterial({
-    color: '#777777'
-});
-
-const floor = new THREE.Mesh(
-    floorGeometry,
-    floorMaterial
-);
-
-floor.rotation.x = -Math.PI / 2;
-floor.position.y = -1.2;
-floor.receiveShadow = true;
-
-scene.add(floor);
-
-// Lumière directionnelle
-const light = new THREE.DirectionalLight(0xffffff, 3);
-
-light.position.set(3, 5, 4);
-light.castShadow = true;
-light.shadow.mapSize.width = 1024;
-light.shadow.mapSize.height = 1024;
-
-scene.add(light);
-
-// Lumière ambiante
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
-
-scene.add(ambientLight);
+scene.add(plane);
 
 renderer.render(scene, camera);
