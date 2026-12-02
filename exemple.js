@@ -3,41 +3,42 @@ import { prepareScene } from './scene.js';
 
 const { scene, camera, renderer } = prepareScene();
 
-// Création d'un canvas pour dessiner la texture
-const canvas = document.createElement('canvas');
-
-canvas.width = 128;
-canvas.height = 128;
-
-const context = canvas.getContext('2d');
-
-// Fond bleu
-context.fillStyle = '#44c1e8';
-context.fillRect(0, 0, 128, 128);
-
-// Carrés orange
-context.fillStyle = '#fdb228';
-
-context.fillRect(10, 10, 30, 30);
-context.fillRect(88, 10, 30, 30);
-context.fillRect(10, 88, 30, 30);
-context.fillRect(88, 88, 30, 30);
-
-// Création de la texture
-const texture = new THREE.CanvasTexture(canvas);
-
-texture.colorSpace = THREE.SRGBColorSpace;
-
-// Création du plan
-const geometry = new THREE.PlaneGeometry(3, 3);
+// Création du cube
+const geometry = new THREE.BoxGeometry(1, 1, 1);
 
 const material = new THREE.MeshBasicMaterial({
-    map: texture,
-    side: THREE.DoubleSide
+    color: '#fdb228'
 });
 
-const plane = new THREE.Mesh(geometry, material);
+const cube = new THREE.Mesh(geometry, material);
 
-scene.add(plane);
+scene.add(cube);
+
+// Création du Raycaster
+const raycaster = new THREE.Raycaster();
+
+// Position de la souris
+const pointer = new THREE.Vector2();
+
+// Interaction au clic
+renderer.domElement.addEventListener('click', (event) => {
+    const bounds = renderer.domElement.getBoundingClientRect();
+
+    // Coordonnées normalisées de la souris
+    pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+    pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+
+    // Lancer le rayon depuis la caméra
+    raycaster.setFromCamera(pointer, camera);
+
+    // Détecter les intersections
+    const intersections = raycaster.intersectObject(cube);
+
+    if (intersections.length > 0) {
+        cube.material.color.set('#44c1e8');
+
+        renderer.render(scene, camera);
+    }
+});
 
 renderer.render(scene, camera);
