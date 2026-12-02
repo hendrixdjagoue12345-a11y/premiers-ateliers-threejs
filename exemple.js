@@ -5,22 +5,21 @@ const { scene, camera, renderer } = prepareScene();
 
 const geometry = new THREE.BoxGeometry(1, 1, 1);
 
-const material = new THREE.MeshBasicMaterial({
-    color: '#fdb228'
-});
+const material = new THREE.MeshNormalMaterial();
 
-const cube = new THREE.Mesh(geometry, material);
+const nearCube = new THREE.Mesh(geometry, material);
+nearCube.position.set(-1.5, 0, 0);
 
-// Déplacement du cube
-cube.position.set(1, 0, 0);
+const farCube = new THREE.Mesh(geometry, material);
+farCube.position.set(1.5, 0, -3);
 
-// Rotation du cube
-cube.rotation.x = Math.PI / 6;
-cube.rotation.y = Math.PI / 4;
+scene.add(nearCube, farCube);
 
-// Agrandissement du cube
-cube.scale.set(1.5, 1.5, 1.5);
+// Configuration de la caméra
+camera.position.set(0, 1, 6);
+camera.lookAt(0, 0, 0);
 
-scene.add(cube);
+camera.fov = 40;
+camera.updateProjectionMatrix();
 
 renderer.render(scene, camera);
